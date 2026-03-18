@@ -6,20 +6,20 @@
     "difficulty": "easy"
   },
   {
-    "question": "What is Unsupervised Learning?",
-    "answer": "Unsupervised Learning involves training a model on data without any labels to find hidden patterns or structure.",
+    "question": "What is the main difference between Supervised and Unsupervised Learning?",
+    "answer": "Supervised Learning involves training on labeled data, while Unsupervised Learning involves training on unlabeled data to find hidden patterns.",
     "topic": "Machine Learning",
     "difficulty": "easy"
   },
   {
-    "question": "What is Overfitting?",
+    "question": "What is Overfitting in Machine Learning?",
     "answer": "Overfitting occurs when a model memorizes training data, including its noise, and performs poorly on unseen data.",
     "topic": "Model Evaluation",
     "difficulty": "medium"
   },
   {
     "question": "How does Regularization prevent Overfitting?",
-    "answer": "Regularization techniques like L1 and L2 penalize model complexity to prevent overfitting.",
+    "answer": "Regularization techniques, such as L1 and L2, penalize model complexity to prevent overfitting by reducing the impact of noise in the data.",
     "topic": "Model Evaluation",
     "difficulty": "medium"
   },
@@ -30,22 +30,28 @@
     "difficulty": "medium"
   },
   {
+    "question": "What is the F1 Score?",
+    "answer": "The F1 Score is the harmonic mean of Precision and Recall, used to evaluate the performance of a classification model.",
+    "topic": "Model Evaluation",
+    "difficulty": "medium"
+  },
+  {
     "question": "What is Gradient Descent?",
     "answer": "Gradient Descent is an optimization algorithm that iteratively adjusts model weights to minimize the loss function.",
     "topic": "Optimization",
     "difficulty": "medium"
   },
   {
-    "question": "What is Cross-Validation?",
-    "answer": "Cross-Validation is a technique to reliably estimate model performance on unseen data by splitting data into folds and averaging results.",
+    "question": "What is the purpose of Cross-Validation?",
+    "answer": "Cross-Validation is a technique to reliably estimate model performance on unseen data by splitting data into folds and training and validating on each fold.",
     "topic": "Model Evaluation",
     "difficulty": "medium"
   },
   {
     "question": "What is a Neural Network?",
-    "answer": "A Neural Network is a computational model inspired by the human brain, consisting of input, hidden, and output layers with weighted connections.",
+    "answer": "A Neural Network is a computational model inspired by the human brain, consisting of input, hidden, and output layers, with neurons connected by weighted edges.",
     "topic": "Deep Learning",
-    "difficulty": "hard"
+    "difficulty": "medium"
   },
   {
     "question": "What is the Bias-Variance Tradeoff?",
@@ -54,39 +60,33 @@
     "difficulty": "hard"
   },
   {
-    "question": "What is Underfitting?",
-    "answer": "Underfitting occurs when a model is too simple to capture the underlying pattern in data.",
+    "question": "What is Underfitting in Machine Learning?",
+    "answer": "Underfitting occurs when a model is too simple to capture the underlying pattern in data, resulting in poor performance.",
     "topic": "Model Evaluation",
     "difficulty": "medium"
+  },
+  {
+    "question": "What is the Learning Rate in Gradient Descent?",
+    "answer": "The Learning Rate controls the step size during each update in Gradient Descent, with too large a rate causing divergence and too small a rate causing slow convergence.",
+    "topic": "Optimization",
+    "difficulty": "hard"
+  },
+  {
+    "question": "What is the difference between Batch, Stochastic, and Mini-Batch Gradient Descent?",
+    "answer": "Batch Gradient Descent uses the entire dataset at once, Stochastic Gradient Descent uses one example at a time, and Mini-Batch Gradient Descent uses a small batch of examples.",
+    "topic": "Optimization",
+    "difficulty": "hard"
   },
   {
     "question": "What is Precision in a Confusion Matrix?",
     "answer": "Precision is the ratio of True Positives to the sum of True Positives and False Positives.",
     "topic": "Model Evaluation",
-    "difficulty": "medium"
+    "difficulty": "easy"
   },
   {
-    "question": "What is the F1 Score?",
-    "answer": "The F1 Score is the harmonic mean of Precision and Recall, used to evaluate classification model performance.",
+    "question": "What is Recall in a Confusion Matrix?",
+    "answer": "Recall is the ratio of True Positives to the sum of True Positives and False Negatives.",
     "topic": "Model Evaluation",
-    "difficulty": "medium"
-  },
-  {
-    "question": "What is backpropagation in a Neural Network?",
-    "answer": "Backpropagation is the process of adjusting weights in a Neural Network during training to minimize the loss function.",
-    "topic": "Deep Learning",
-    "difficulty": "hard"
-  },
-  {
-    "question": "What is the role of the Learning Rate in Gradient Descent?",
-    "answer": "The Learning Rate controls the step size during each update in Gradient Descent, with too large a rate causing divergence and too small a rate causing slow convergence.",
-    "topic": "Optimization",
-    "difficulty": "medium"
-  },
-  {
-    "question": "What is Regularization in machine learning?",
-    "answer": "Regularization is a technique to prevent overfitting by adding a penalty term to the loss function, such as L1 or L2 regularization.",
-    "topic": "Model Evaluation",
-    "difficulty": "medium"
+    "difficulty": "easy"
   }
 ]
