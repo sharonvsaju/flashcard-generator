@@ -1,0 +1,92 @@
+[
+  {
+    "question": "What is Supervised Learning?",
+    "answer": "Supervised Learning is a type of machine learning where the model is trained on labeled data to map input features to output labels.",
+    "topic": "Machine Learning",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What is Unsupervised Learning?",
+    "answer": "Unsupervised Learning involves training a model on data without any labels to find hidden patterns or structure.",
+    "topic": "Machine Learning",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What is Overfitting?",
+    "answer": "Overfitting occurs when a model memorizes training data, including its noise, and performs poorly on unseen data.",
+    "topic": "Model Evaluation",
+    "difficulty": "medium"
+  },
+  {
+    "question": "How does Regularization prevent Overfitting?",
+    "answer": "Regularization techniques like L1 and L2 penalize model complexity to prevent overfitting.",
+    "topic": "Model Evaluation",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is a Confusion Matrix?",
+    "answer": "A Confusion Matrix is a table used to evaluate classification model performance, reporting True Positives, True Negatives, False Positives, and False Negatives.",
+    "topic": "Model Evaluation",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is Gradient Descent?",
+    "answer": "Gradient Descent is an optimization algorithm that iteratively adjusts model weights to minimize the loss function.",
+    "topic": "Optimization",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is Cross-Validation?",
+    "answer": "Cross-Validation is a technique to reliably estimate model performance on unseen data by splitting data into folds and averaging results.",
+    "topic": "Model Evaluation",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is a Neural Network?",
+    "answer": "A Neural Network is a computational model inspired by the human brain, consisting of input, hidden, and output layers with weighted connections.",
+    "topic": "Deep Learning",
+    "difficulty": "hard"
+  },
+  {
+    "question": "What is the Bias-Variance Tradeoff?",
+    "answer": "The Bias-Variance Tradeoff describes the tension between a model's ability to fit training data and generalize to new data, with high bias leading to underfitting and high variance leading to overfitting.",
+    "topic": "Model Evaluation",
+    "difficulty": "hard"
+  },
+  {
+    "question": "What is Underfitting?",
+    "answer": "Underfitting occurs when a model is too simple to capture the underlying pattern in data.",
+    "topic": "Model Evaluation",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is Precision in a Confusion Matrix?",
+    "answer": "Precision is the ratio of True Positives to the sum of True Positives and False Positives.",
+    "topic": "Model Evaluation",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is the F1 Score?",
+    "answer": "The F1 Score is the harmonic mean of Precision and Recall, used to evaluate classification model performance.",
+    "topic": "Model Evaluation",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is backpropagation in a Neural Network?",
+    "answer": "Backpropagation is the process of adjusting weights in a Neural Network during training to minimize the loss function.",
+    "topic": "Deep Learning",
+    "difficulty": "hard"
+  },
+  {
+    "question": "What is the role of the Learning Rate in Gradient Descent?",
+    "answer": "The Learning Rate controls the step size during each update in Gradient Descent, with too large a rate causing divergence and too small a rate causing slow convergence.",
+    "topic": "Optimization",
+    "difficulty": "medium"
+  },
+  {
+    "question": "What is Regularization in machine learning?",
+    "answer": "Regularization is a technique to prevent overfitting by adding a penalty term to the loss function, such as L1 or L2 regularization.",
+    "topic": "Model Evaluation",
+    "difficulty": "medium"
+  }
+]

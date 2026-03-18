@@ -1,0 +1,34 @@
+Machine Learning - Core Concepts
+=================================
+
+Supervised Learning is a type of machine learning where the model is trained on labeled data.
+The algorithm learns to map input features to output labels using example input-output pairs.
+Common supervised algorithms include Linear Regression, Logistic Regression, Decision Trees, and Support Vector Machines.
+
+Unsupervised Learning involves training a model on data without any labels.
+The model finds hidden patterns or structure in data on its own.
+Clustering (K-Means) and dimensionality reduction (PCA) are typical unsupervised tasks.
+
+Overfitting occurs when a model memorizes training data including its noise, performing poorly on unseen data.
+Underfitting occurs when a model is too simple to capture the underlying pattern in data.
+Regularization techniques like L1 (Lasso) and L2 (Ridge) penalize model complexity to prevent overfitting.
+
+A Confusion Matrix is a table used to evaluate classification model performance.
+It reports True Positives (TP), True Negatives (TN), False Positives (FP), and False Negatives (FN).
+Precision = TP / (TP + FP). Recall = TP / (TP + FN). F1 Score is the harmonic mean of Precision and Recall.
+
+Gradient Descent is an optimization algorithm that iteratively adjusts model weights to minimize the loss function.
+The Learning Rate controls step size during each update. Too large causes divergence; too small causes slow convergence.
+Variants include Batch, Stochastic (SGD), and Mini-Batch Gradient Descent.
+
+Cross-Validation is a technique to reliably estimate model performance on unseen data.
+In k-fold cross-validation, data is split into k equal folds. The model trains on k-1 folds and validates on the remaining one.
+This is repeated k times, once for each fold, and results are averaged.
+
+A Neural Network is a computational model inspired by the human brain.
+It consists of an input layer, one or more hidden layers, and an output layer.
+Each layer contains neurons connected by weighted edges. Training adjusts these weights using backpropagation.
+
+The Bias-Variance Tradeoff describes the tension between a model's ability to fit training data (low bias) and generalize to new data (low variance).
+High bias leads to underfitting. High variance leads to overfitting.
+The goal is to find a sweet spot that minimises total error on unseen data.

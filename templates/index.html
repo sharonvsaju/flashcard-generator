@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Flashcard Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0c0f1a;
+      --surface:   #131929;
+      --card:      #1a2236;
+      --border:    #252e45;
+      --accent:    #4fffb0;
+      --accent2:   #38bdf8;
+      --warn:      #fbbf24;
+      --danger:    #f87171;
+      --text:      #e8edf5;
+      --muted:     #7a8ba6;
+      --easy:      #4fffb0;
+      --medium:    #fbbf24;
+      --hard:      #f87171;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Background grid ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(79,255,176,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79,255,176,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+      animation: fadeDown 0.6s ease both;
+    }
+
+    .logo-badge {
+      display: inline-block;
+      background: rgba(79,255,176,0.08);
+      border: 1px solid rgba(79,255,176,0.2);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      margin-bottom: 1.2rem;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    h1 span {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 0.75rem;
+      font-size: 1rem;
+      font-weight: 300;
+    }
+
+    /* ── Input Panel ── */
+    .input-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      margin-bottom: 2rem;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+
+    .panel-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 200px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 300;
+      line-height: 1.7;
+      padding: 1rem 1.2rem;
+      resize: vertical;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea::placeholder { color: var(--muted); }
+
+    .input-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .char-count {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* ── Button ── */
+    .btn-generate {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--accent);
+      color: #0c0f1a;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+      padding: 0.75rem 1.75rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    }
+
+    .btn-generate:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(79,255,176,0.25); }
+    .btn-generate:active { transform: translateY(0); }
+    .btn-generate:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ── Loader ── */
+    .loader {
+      display: none;
+      text-align: center;
+      padding: 3rem;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .loader.active { display: block; }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    .loader p { color: var(--muted); font-size: 0.9rem; }
+
+    /* ── Error ── */
+    .error-box {
+      display: none;
+      background: rgba(248,113,113,0.08);
+      border: 1px solid rgba(248,113,113,0.3);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      color: var(--danger);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .error-box.active { display: block; }
+
+    /* ── Stats Bar ── */
+    .stats-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .stats-bar.active { display: flex; }
+
+    .stat { text-align: center; }
+    .stat-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 0.1rem; }
+
+    .btn-download {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 0.55rem 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .btn-download:hover { background: rgba(79,255,176,0.08); }
+
+    /* ── Study Mode Bar ── */
+    .study-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .study-bar.active { display: flex; }
+
+    .progress-wrap {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .progress-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .progress-track {
+      height: 4px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+
+    .score-badge {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(79,255,176,0.08);
+      border: 1px solid rgba(79,255,176,0.2);
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+    }
+
+    /* ── Flashcard ── */
+    .card-area {
+      display: none;
+      margin-bottom: 2rem;
+    }
+
+    .card-area.active { display: block; }
+
+    .flashcard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      position: relative;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .topic-tag {
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: rgba(56,189,248,0.1);
+      color: var(--accent2);
+      border: 1px solid rgba(56,189,248,0.2);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .diff-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .diff-easy   { background: rgba(79,255,176,0.1);  color: var(--easy);   border: 1px solid rgba(79,255,176,0.2); }
+    .diff-medium { background: rgba(251,191,36,0.1);  color: var(--medium); border: 1px solid rgba(251,191,36,0.2); }
+    .diff-hard   { background: rgba(248,113,113,0.1); color: var(--hard);   border: 1px solid rgba(248,113,113,0.2); }
+
+    .card-number {
+      margin-left: auto;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+    }
+
+    .question-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+    }
+
+    .question-text {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 1.75rem;
+    }
+
+    /* Answer area */
+    .answer-area {
+      overflow: hidden;
+      transition: max-height 0.4s ease, opacity 0.4s ease;
+      max-height: 0;
+      opacity: 0;
+    }
+
+    .answer-area.revealed {
+      max-height: 300px;
+      opacity: 1;
+    }
+
+    .answer-divider {
+      height: 1px;
+      background: var(--border);
+      margin-bottom: 1.25rem;
+    }
+
+    .answer-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+
+    .answer-text {
+      font-size: 1rem;
+      font-weight: 300;
+      line-height: 1.75;
+      color: var(--text);
+    }
+
+    /* ── Card Controls ── */
+    .card-controls {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-reveal {
+      flex: 1;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #0c0f1a;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .btn-reveal:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-reveal:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+    .btn-correct {
+      background: rgba(79,255,176,0.1);
+      border: 1px solid var(--easy);
+      color: var(--easy);
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: none;
+    }
+
+    .btn-wrong {
+      background: rgba(248,113,113,0.1);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: none;
+    }
+
+    .btn-correct:hover { background: rgba(79,255,176,0.2); }
+    .btn-wrong:hover   { background: rgba(248,113,113,0.2); }
+    .btn-correct.show, .btn-wrong.show { display: block; }
+
+    .btn-skip {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-skip:hover { border-color: var(--muted); color: var(--text); }
+
+    /* ── Summary ── */
+    .summary {
+      display: none;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 3rem 2rem;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .summary.active { display: block; }
+
+    .summary-icon { font-size: 3rem; margin-bottom: 1rem; }
+
+    .summary h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .summary-score {
+      font-size: 3.5rem;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin: 1rem 0;
+    }
+
+    .summary p { color: var(--muted); font-size: 0.95rem; }
+
+    .btn-restart {
+      margin-top: 1.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--accent);
+      color: #0c0f1a;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.75rem 2rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-restart:hover { opacity: 0.85; }
+
+    /* ── All Cards Grid ── */
+    .all-cards-section { margin-top: 3rem; }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .mini-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .mini-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+    .mini-card .diff-tag { margin-bottom: 0.75rem; display: inline-block; }
+
+    .mini-q {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 0.5rem;
+    }
+
+    .mini-a {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+      display: none;
+    }
+
+    .mini-card.flipped .mini-a { display: block; }
+    .mini-card.flipped .mini-q { color: var(--muted); }
+
+    /* ── Animations ── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 500px) {
+      .card-controls { flex-direction: column; }
+      .btn-reveal, .btn-correct, .btn-wrong, .btn-skip { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- Header -->
+  <header>
+    <div class="logo-badge">✦ AI Study Tool</div>
+    <h1>Flashcard <span>Generator</span></h1>
+    <p class="subtitle">Paste your notes. Get instant flashcards powered by AI.</p>
+  </header>
+
+  <!-- Input Panel -->
+  <div class="input-panel">
+    <div class="panel-label">Your Study Notes</div>
+    <textarea id="notesInput" placeholder="Paste your notes here...&#10;&#10;Example:&#10;Machine Learning is a subset of AI where models learn from data.&#10;Supervised learning uses labeled training data..."></textarea>
+    <div class="input-footer">
+      <span class="char-count" id="charCount">0 characters</span>
+      <button class="btn-generate" id="generateBtn" onclick="generateCards()">
+        ⚡ Generate Flashcards
+      </button>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div class="error-box" id="errorBox"></div>
+
+  <!-- Loader -->
+  <div class="loader" id="loader">
+    <div class="spinner"></div>
+    <p>AI is reading your notes and generating flashcards...</p>
+  </div>
+
+  <!-- Stats Bar -->
+  <div class="stats-bar" id="statsBar">
+    <div class="stat">
+      <div class="stat-value" id="statTotal">0</div>
+      <div class="stat-label">Total Cards</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="statEasy" style="color:var(--easy)">0</div>
+      <div class="stat-label">Easy</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="statMedium" style="color:var(--medium)">0</div>
+      <div class="stat-label">Medium</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="statHard" style="color:var(--hard)">0</div>
+      <div class="stat-label">Hard</div>
+    </div>
+    <a class="btn-download" href="/download">⬇ Download JSON</a>
+  </div>
+
+  <!-- Study Progress Bar -->
+  <div class="study-bar" id="studyBar">
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>Progress</span>
+        <span id="progressText">0 / 0</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+    <div class="score-badge" id="scoreBadge">Score: 0</div>
+  </div>
+
+  <!-- Flashcard Study Area -->
+  <div class="card-area" id="cardArea">
+    <div class="flashcard" id="flashcard">
+      <div class="card-meta">
+        <span class="topic-tag" id="cardTopic">Topic</span>
+        <span class="diff-tag" id="cardDiff">Easy</span>
+        <span class="card-number" id="cardNumber">1 / 10</span>
+      </div>
+      <div class="question-label">Question</div>
+      <div class="question-text" id="cardQuestion">Loading...</div>
+
+      <div class="answer-area" id="answerArea">
+        <div class="answer-divider"></div>
+        <div class="answer-label">Answer</div>
+        <div class="answer-text" id="cardAnswer"></div>
+      </div>
+
+      <div class="card-controls">
+        <button class="btn-reveal" id="revealBtn" onclick="revealAnswer()">Reveal Answer</button>
+        <button class="btn-correct" id="correctBtn" onclick="markAnswer(true)">✓ Got it</button>
+        <button class="btn-wrong"   id="wrongBtn"   onclick="markAnswer(false)">✗ Missed</button>
+        <button class="btn-skip" onclick="skipCard()">Skip →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary" id="summary">
+    <div class="summary-icon" id="summaryIcon">🎉</div>
+    <h2 id="summaryTitle">Session Complete!</h2>
+    <div class="summary-score" id="summaryScore">0%</div>
+    <p id="summaryText">You answered 0 out of 0 correctly.</p>
+    <button class="btn-restart" onclick="restartSession()">↺ Study Again</button>
+  </div>
+
+  <!-- All Cards Grid -->
+  <div class="all-cards-section" id="allCardsSection" style="display:none">
+    <div class="section-title">All Flashcards — Click to Flip</div>
+    <div class="cards-grid" id="cardsGrid"></div>
+  </div>
+
+</div>
+
+<script>
+  let flashcards = [];
+  let currentIndex = 0;
+  let score = 0;
+  let answered = 0;
+
+  // Character counter
+  document.getElementById('notesInput').addEventListener('input', function() {
+    document.getElementById('charCount').textContent = this.value.length + ' characters';
+  });
+
+  async function generateCards() {
+    const notes = document.getElementById('notesInput').value.trim();
+    if (!notes) { showError('Please paste some notes first.'); return; }
+
+    hideError();
+    showLoader(true);
+    document.getElementById('generateBtn').disabled = true;
+    hideResults();
+
+    try {
+      const res  = await fetch('/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ notes })
+      });
+      const data = await res.json();
+
+      if (data.error) { showError(data.error); return; }
+
+      flashcards   = data.flashcards;
+      currentIndex = 0;
+      score        = 0;
+      answered     = 0;
+
+      showStats(flashcards);
+      showCard(0);
+      renderGrid(flashcards);
+
+      document.getElementById('statsBar').classList.add('active');
+      document.getElementById('studyBar').classList.add('active');
+      document.getElementById('cardArea').classList.add('active');
+      document.getElementById('allCardsSection').style.display = 'block';
+
+    } catch(e) {
+      showError('Something went wrong. Please try again.');
+    } finally {
+      showLoader(false);
+      document.getElementById('generateBtn').disabled = false;
+    }
+  }
+
+  function showCard(index) {
+    if (index >= flashcards.length) { showSummary(); return; }
+
+    const card = flashcards[index];
+
+    document.getElementById('cardTopic').textContent    = card.topic || 'General';
+    document.getElementById('cardQuestion').textContent = card.question;
+    document.getElementById('cardAnswer').textContent   = card.answer;
+    document.getElementById('cardNumber').textContent   = `${index + 1} / ${flashcards.length}`;
+
+    const diff = (card.difficulty || 'medium').toLowerCase();
+    const diffEl = document.getElementById('cardDiff');
+    diffEl.textContent  = diff.charAt(0).toUpperCase() + diff.slice(1);
+    diffEl.className    = `diff-tag diff-${diff}`;
+
+    // Reset answer reveal
+    document.getElementById('answerArea').classList.remove('revealed');
+    document.getElementById('revealBtn').disabled = false;
+    document.getElementById('revealBtn').style.display = 'block';
+    document.getElementById('correctBtn').classList.remove('show');
+    document.getElementById('wrongBtn').classList.remove('show');
+
+    // Progress
+    const pct = Math.round((index / flashcards.length) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressText').textContent = `${index} / ${flashcards.length}`;
+    document.getElementById('scoreBadge').textContent   = `Score: ${score}`;
+
+    // Animate card
+    const fc = document.getElementById('flashcard');
+    fc.style.animation = 'none';
+    fc.offsetHeight;
+    fc.style.animation = 'fadeUp 0.35s ease both';
+  }
+
+  function revealAnswer() {
+    document.getElementById('answerArea').classList.add('revealed');
+    document.getElementById('revealBtn').style.display = 'none';
+    document.getElementById('correctBtn').classList.add('show');
+    document.getElementById('wrongBtn').classList.add('show');
+  }
+
+  function markAnswer(correct) {
+    answered++;
+    if (correct) score++;
+    currentIndex++;
+    showCard(currentIndex);
+  }
+
+  function skipCard() {
+    currentIndex++;
+    showCard(currentIndex);
+  }
+
+  function showStats(cards) {
+    const easy   = cards.filter(c => c.difficulty === 'easy').length;
+    const medium = cards.filter(c => c.difficulty === 'medium').length;
+    const hard   = cards.filter(c => c.difficulty === 'hard').length;
+
+    document.getElementById('statTotal').textContent  = cards.length;
+    document.getElementById('statEasy').textContent   = easy;
+    document.getElementById('statMedium').textContent = medium;
+    document.getElementById('statHard').textContent   = hard;
+  }
+
+  function renderGrid(cards) {
+    const grid = document.getElementById('cardsGrid');
+    grid.innerHTML = '';
+    cards.forEach((card, i) => {
+      const diff = (card.difficulty || 'medium').toLowerCase();
+      const el   = document.createElement('div');
+      el.className = 'mini-card';
+      el.innerHTML = `
+        <span class="diff-tag diff-${diff}">${diff}</span>
+        <div class="mini-q">${card.question}</div>
+        <div class="mini-a">${card.answer}</div>
+      `;
+      el.onclick = () => el.classList.toggle('flipped');
+      grid.appendChild(el);
+    });
+  }
+
+  function showSummary() {
+    document.getElementById('cardArea').classList.remove('active');
+    document.getElementById('studyBar').classList.remove('active');
+
+    const pct  = answered > 0 ? Math.round((score / answered) * 100) : 0;
+    const icon = pct >= 80 ? '🎉' : pct >= 50 ? '💪' : '📖';
+    const title = pct >= 80 ? 'Excellent Work!' : pct >= 50 ? 'Good Effort!' : 'Keep Revising!';
+
+    document.getElementById('summaryIcon').textContent  = icon;
+    document.getElementById('summaryTitle').textContent = title;
+    document.getElementById('summaryScore').textContent = pct + '%';
+    document.getElementById('summaryText').textContent  =
+      `You got ${score} out of ${answered} correct. ${flashcards.length - answered} skipped.`;
+
+    document.getElementById('summary').classList.add('active');
+
+    // Final progress
+    document.getElementById('progressFill').style.width = '100%';
+    document.getElementById('progressText').textContent = `${flashcards.length} / ${flashcards.length}`;
+  }
+
+  function restartSession() {
+    currentIndex = 0;
+    score        = 0;
+    answered     = 0;
+    document.getElementById('summary').classList.remove('active');
+    document.getElementById('studyBar').classList.add('active');
+    document.getElementById('cardArea').classList.add('active');
+    showCard(0);
+  }
+
+  function hideResults() {
+    document.getElementById('statsBar').classList.remove('active');
+    document.getElementById('studyBar').classList.remove('active');
+    document.getElementById('cardArea').classList.remove('active');
+    document.getElementById('summary').classList.remove('active');
+    document.getElementById('allCardsSection').style.display = 'none';
+  }
+
+  function showLoader(show) {
+    document.getElementById('loader').classList.toggle('active', show);
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errorBox');
+    el.textContent = '⚠ ' + msg;
+    el.classList.add('active');
+  }
+
+  function hideError() {
+    document.getElementById('errorBox').classList.remove('active');
+  }
+</script>
+</body>
+</html>
