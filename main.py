@@ -1,14 +1,3 @@
-"""
-Flashcard Generator from Notes
-================================
-Entry point for the application.
-Run this file to start the tool.
-
-Usage:
-    python main.py                        # Paste notes manually
-    python main.py samples/ml_notes.txt  # Load from file
-"""
-
 from src.input_handler import get_notes
 from src.generator import generate_flashcards
 from src.file_handler import save_json, load_json
@@ -21,25 +10,40 @@ import os
 def main():
     log_info("Flashcard Generator started.")
 
-    # Step 1: Get notes
+    # ── Review mode: load existing JSON and replay ──────────
+    if "--review" in sys.argv:
+        idx = sys.argv.index("--review")
+        if idx + 1 < len(sys.argv) and not sys.argv[idx + 1].startswith("--"):
+            filepath = sys.argv[idx + 1]
+        else:
+            filepath = os.path.join("output", "flashcards_output.json")
+
+        log_info(f"Review mode: loading flashcards from {filepath}")
+        flashcards = load_json(filepath)
+
+        if not flashcards:
+            log_error("No flashcards found. Generate some first.")
+            sys.exit(1)
+
+        display_flashcards(flashcards)
+        log_info("Review session complete.")
+        return
+
+    # ── Normal mode: generate from notes ────────────────────
     notes = get_notes()
     if not notes.strip():
         log_error("No notes provided. Exiting.")
         sys.exit(1)
 
-    # Step 2: Generate flashcards via AI
     flashcards = generate_flashcards(notes)
     if not flashcards:
         log_error("No flashcards were generated. Please check your notes or API key.")
         sys.exit(1)
 
-    # Step 3: Save to JSON
     output_path = os.path.join("output", "flashcards_output.json")
     save_json(flashcards, output_path)
 
-    # Step 4: Display Q&A session
     display_flashcards(flashcards)
-
     log_info("Session complete.")
 
 
